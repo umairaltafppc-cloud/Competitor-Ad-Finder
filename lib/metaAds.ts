@@ -2,7 +2,7 @@ import { cacheKey, cached } from "./cache";
 import { ApiServiceError, fetchJson } from "./http";
 import type { SearchFilters, SourceSearchResult, UnifiedAd } from "./types";
 
-const META_GRAPH_VERSION = process.env.META_GRAPH_VERSION || "v22.0";
+const META_ADS_ARCHIVE_URL = "https://graph.facebook.com/v22.0/ads_archive";
 const META_AD_FIELDS =
   "page_name,ad_creation_time,ad_creative_body,snapshot_url,publisher_platforms";
 
@@ -58,7 +58,7 @@ export async function searchMetaAds(filters: SearchFilters): Promise<SourceSearc
 
   try {
     return await cached(key, 5 * 60 * 1000, async () => {
-      const url = new URL(`https://graph.facebook.com/${META_GRAPH_VERSION}/ads_archive`);
+      const url = new URL(META_ADS_ARCHIVE_URL);
       url.searchParams.set("search_terms", filters.query);
       url.searchParams.set("ad_reached_countries", `['${filters.region || "US"}']`);
       url.searchParams.set("fields", META_AD_FIELDS);
