@@ -2,22 +2,9 @@ import { cacheKey, cached } from "./cache";
 import { ApiServiceError, fetchJson } from "./http";
 import type { SearchFilters, SourceSearchResult, UnifiedAd } from "./types";
 
-const META_GRAPH_VERSION = process.env.META_GRAPH_VERSION || "v20.0";
-const META_AD_FIELDS = [
-  "id",
-  "ad_creation_time",
-  "ad_creative_bodies",
-  "ad_creative_link_captions",
-  "ad_creative_link_descriptions",
-  "ad_creative_link_titles",
-  "ad_delivery_start_time",
-  "ad_delivery_stop_time",
-  "ad_snapshot_url",
-  "bylines",
-  "page_id",
-  "page_name",
-  "publisher_platforms"
-].join(",");
+const META_GRAPH_VERSION = process.env.META_GRAPH_VERSION || "v22.0";
+const META_AD_FIELDS =
+  "page_name,ad_creation_time,ad_creative_body,snapshot_url,publisher_platforms";
 
 interface MetaAdsArchiveResponse {
   data?: MetaAdRecord[];
@@ -36,6 +23,7 @@ interface MetaAdsArchiveResponse {
 interface MetaAdRecord {
   id?: string;
   ad_creation_time?: string;
+  ad_creative_body?: string;
   ad_creative_bodies?: string[];
   ad_creative_link_captions?: string[];
   ad_creative_link_descriptions?: string[];
@@ -43,6 +31,7 @@ interface MetaAdRecord {
   ad_delivery_start_time?: string;
   ad_delivery_stop_time?: string;
   ad_snapshot_url?: string;
+  snapshot_url?: string;
   bylines?: string;
   page_id?: string;
   page_name?: string;
@@ -70,12 +59,10 @@ export async function searchMetaAds(filters: SearchFilters): Promise<SourceSearc
   try {
     return await cached(key, 5 * 60 * 1000, async () => {
       const url = new URL(`https://graph.facebook.com/${META_GRAPH_VERSION}/ads_archive`);
-      url.searchParams.set("access_token", token);
-      url.searchParams.set("fields", META_AD_FIELDS);
       url.searchParams.set("search_terms", filters.query);
-      url.searchParams.set("ad_type", "ALL");
-      url.searchParams.set("ad_active_status", filters.activeOnly ? "ACTIVE" : "ALL");
-      url.searchParams.set("ad_reached_countries", JSON.stringify([filters.region || "US"]));
+      url.searchParams.set("ad_reached_countries", `['${filters.region || "US"}']`);
+      url.searchParams.set("fields", META_AD_FIELDS);
+      url.searchParams.set("access_token", token);
       url.searchParams.set("limit", String(Math.min(filters.limit, 25)));
 
       if (filters.metaPageToken) {
@@ -109,6 +96,7 @@ function toUnifiedMetaAd(record: MetaAdRecord): UnifiedAd | undefined {
 
   const titles = compact(record.ad_creative_link_titles);
   const descriptions = compact([
+    record.ad_creative_body,
     ...(record.ad_creative_bodies || []),
     ...(record.ad_creative_link_descriptions || []),
     ...(record.ad_creative_link_captions || [])
@@ -136,7 +124,7 @@ function toUnifiedMetaAd(record: MetaAdRecord): UnifiedAd | undefined {
     creativeImages: [],
     creativeVideos: [],
     landingPageUrl,
-    snapshotUrl: record.ad_snapshot_url,
+    snapshotUrl: record.snapshot_url || record.ad_snapshot_url,
     format: "Meta archive creative",
     raw: record
   };
