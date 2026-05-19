@@ -99,15 +99,15 @@ export interface AiAnalysis {
   audienceIntent: string;
   recommendations: string[];
   hooks?: string[];
-  rewrittenHeadline?: string;
-  rewrittenCta?: string;
+  rewrittenHeadline?: string | null;
+  rewrittenCta?: string | null;
   generatedAd?: {
     headline: string;
     body: string;
     cta: string;
-  };
-  competitorStrategy?: string;
-  marketingAngle?: string;
+  } | null;
+  competitorStrategy?: string | null;
+  marketingAngle?: string | null;
   scores?: AiScore;
 }
 

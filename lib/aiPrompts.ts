@@ -15,10 +15,10 @@ export const AI_ANALYSIS_SCHEMA = {
     audienceIntent: { type: "string" },
     recommendations: { type: "array", items: { type: "string" } },
     hooks: { type: "array", items: { type: "string" } },
-    rewrittenHeadline: { type: "string" },
-    rewrittenCta: { type: "string" },
+    rewrittenHeadline: { type: ["string", "null"] },
+    rewrittenCta: { type: ["string", "null"] },
     generatedAd: {
-      type: "object",
+      type: ["object", "null"],
       additionalProperties: false,
       properties: {
         headline: { type: "string" },
@@ -27,8 +27,8 @@ export const AI_ANALYSIS_SCHEMA = {
       },
       required: ["headline", "body", "cta"]
     },
-    competitorStrategy: { type: "string" },
-    marketingAngle: { type: "string" },
+    competitorStrategy: { type: ["string", "null"] },
+    marketingAngle: { type: ["string", "null"] },
     scores: {
       type: "object",
       additionalProperties: false,
